@@ -48,20 +48,27 @@ def display_players():
             #filling the Nan value for the archetype (players with < 4 games playes)
             df_players['archetype'] = df_players['archetype'].fillna('Not enough data')
 
-        team_list = ['All Teams'] + sorted(df_players['player.team.name'].dropna().unique().tolist())
+        #try to debug obtaining a clean team list because there was row with duplicates names (e.g. partizan ; real madrid)
+        clean_teams = (
+            df_players['player.team.name'].dropna().str.split(';').explode().str.strip().unique().tolist()
+            )
 
-        #create a selectbox for team selection
-        select_team = st.selectbox(
+        team_list = ['All Teams'] + sorted(clean_teams)
+
+        #selectbox for team selection
+
+        selected_team = st.selectbox(
             'Select Team',
-            options=team_list,
+            options = team_list, 
             key='player_team_select'
         )
 
         #filter the dataframe based on the selected team
-        if select_team == 'All Teams':
+        if selected_team == 'All Teams':
             df_team_players = df_players.copy()
         else:
-            df_team_players = df_players[df_players['player.team.name'] == select_team].copy()
+            df_team_players = df_players[df_players['player.team.name'].fillna('').str.contains(selected_team, regex=False)]
+
 
         player_list = sorted(df_team_players['player.name'].dropna().unique().tolist())
 
@@ -279,7 +286,7 @@ def display_players():
 
     
     st.write('---')
-    st.subheader(':orange[Player Comparison Scattter Plot]')
+    st.subheader(':orange[Player Comparison Scatter Plot]')
 
     #mapping 5 scatter presets
 
