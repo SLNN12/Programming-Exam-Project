@@ -186,11 +186,11 @@ def load_gamecodes_numbers(season):
 
 #create a data loader for the shot data
 @st.cache_data
-def load_shot_data(season, selected_team, df_game):
+def load_shot_data(season, selected_team_code, df_game):
 
     df_vir_games = df_game[
         (df_game['played'] == True) & 
-        ((df_game['homecode'] == selected_team) | (df_game['awaycode'] == selected_team))
+        ((df_game['homecode'] == selected_team_code) | (df_game['awaycode'] == selected_team_code))
     ]
 
     game_codes = df_vir_games['gameCode']
@@ -202,7 +202,7 @@ def load_shot_data(season, selected_team, df_game):
 
     for g in game_codes:
         df_s = shotdata.get_game_shot_data(season, g)
-        df_s = df_s[df_s['TEAM'].str.strip() == selected_team]
+        df_s = df_s[df_s['TEAM'].str.strip() == selected_team_code]
         dfs.append(df_s)
     df_shot = pd.concat(dfs, ignore_index=True)
     df_final = pd.merge(df_shot, df_vir_games, left_on='Gamecode' ,right_on='gameCode', how='left').drop(columns=['gameCode'])

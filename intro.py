@@ -26,7 +26,7 @@ def display_overview():
     #multiselect list for the teams
     with col_sel2:
         selected_team = st.multiselect(
-            'Select a Team (empty for all teams):',
+            'Select one or multiple teams (empty for all teams):',
             options = team_list,
             default = []
         )       
