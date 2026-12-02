@@ -19,7 +19,7 @@ picked_section = st.sidebar.radio(
         '1. Project Overview',
         '2. Team Analysis',
         '3. Player Analysis',
-        '4. Match Predictor',
+        '4. Shot Data',
     ]
 )
 
@@ -59,11 +59,10 @@ elif picked_section == '3. Player Analysis':
     )
     players.display_players()
 
-elif picked_section == '4. Match Predictor':
-    st.title(':orange[Match Predictor]')
+elif picked_section == '4. Shot Data':
+    st.title(':orange[Shot Data]')
     st.write(
         """
-        This section is a personal experiment, i have not so much experience in machine learning, i try to inegrate it in a match predictor, hope it will be precise
-        
+        This section is a personal experiment. I've always loved shot charts, so I built an interactive one right here: shot data is always filtered by team, and can also be refined by player and/or round.
         """
     )

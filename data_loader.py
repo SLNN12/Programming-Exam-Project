@@ -4,6 +4,8 @@ from euroleague_api.standings import Standings
 from euroleague_api.player_stats import PlayerStats
 import concurrent.futures 
 from euroleague_api.team_stats import TeamStats
+from euroleague_api.game_stats import GameStats
+from euroleague_api.shot_data import ShotData
 
 
 #Loading data with caching
@@ -172,3 +174,36 @@ def load_all_season_player_stats(season=(2022,2023,2024,2025,2026)):
         dfs.append(df_s)
     return pd.concat(dfs, ignore_index=True)
 
+
+#create a data loader to obtain the gamecodes
+@st.cache_data
+def load_gamecodes_numbers(season):
+    competition_code= 'E'
+    game_stats = ShotData(competition_code)
+
+    df_game = game_stats.get_gamecodes_season(season)
+    return df_game
+
+#create a data loader for the shot data
+@st.cache_data
+def load_shot_data(season, selected_team, df_game):
+
+    df_vir_games = df_game[
+        (df_game['played'] == True) & 
+        ((df_game['homecode'] == selected_team) | (df_game['awaycode'] == selected_team))
+    ]
+
+    game_codes = df_vir_games['gameCode']
+    competition_code= 'E'
+    shotdata = ShotData(competition_code)
+    df_vir_games = df_vir_games[['gameCode', 'Round', 'hometeam', 'awayteam', 'homescore', 'awayscore']]
+
+    dfs = []
+
+    for g in game_codes:
+        df_s = shotdata.get_game_shot_data(season, g)
+        df_s = df_s[df_s['TEAM'].str.strip() == selected_team]
+        dfs.append(df_s)
+    df_shot = pd.concat(dfs, ignore_index=True)
+    df_final = pd.merge(df_shot, df_vir_games, left_on='Gamecode' ,right_on='gameCode', how='left').drop(columns=['gameCode'])
+    return df_final
