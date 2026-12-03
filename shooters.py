@@ -50,11 +50,16 @@ def display_shot():
     with st.spinner('Loading shot data for the selected team'):
         df_team_shots = load_shot_data(season, selected_team_code, df_game)
 
-    #creating lists for round and players for the multiselect
-    df_team_shots['PLAYER'] = df_team_shots['PLAYER'].str.strip()
-    player_list = sorted(df_team_shots['PLAYER'].unique())
+    #eliminate the row with Free Throw Made and fre thrrow attempted
+    df_shot = df_team_shots.copy()
+    shot_to_count = ['2FGM', '2FGA', '3FGM', '3FGA']
+    df_shot = df_shot[df_shot['ID_ACTION'].str.strip().isin(shot_to_count)]
 
-    round_list = sorted(df_team_shots['Round'].unique())
+    #creating lists for round and players for the multiselect
+    df_shot['PLAYER'] = df_shot['PLAYER'].str.strip()
+    player_list = sorted(df_shot['PLAYER'].unique().tolist())
+
+    round_list = sorted(df_shot['Round'].unique().tolist())
 
     multisel_col1, multisel_col2 = st.columns(2)
 
@@ -72,4 +77,53 @@ def display_shot():
             default = []
         )
 
-    df_filtered = df_team_shots.copy()
+    #create a copy of the original dataset for the player and round filter
+    df_filtered = df_shot.copy()
+
+    if selected_player != []:
+        df_filtered  = df_filtered[df_filtered['PLAYER'].isin(selected_player)]
+
+    if selected_round != []:
+        df_filtered = df_filtered[df_filtered['Round'].isin(selected_round)]
+
+    st.divider()
+
+    #calculating the 4 shot kpi and putting them in a row
+    fgm_2 = len(df_filtered[df_filtered['ID_ACTION'] == '2FGM'])
+    fga_2 = len(df_filtered[df_filtered['ID_ACTION'] == '2FGA'])
+    fgm_3 = len(df_filtered[df_filtered['ID_ACTION'] == '3FGM'])
+    fga_3 = len(df_filtered[df_filtered['ID_ACTION'] == '3FGA'])
+
+    #putting the 4 shot kpi before the graph
+
+    st.subheader(':orange[Shot KPIs]')
+
+    kpi_col1, kpi_col2, kpi_col3, kpi_col4 = st.columns(4)
+
+    with kpi_col1:
+        st.metric(
+            label = '2FGM',
+            value = fgm_2,
+            help = 'Total field goal made from two-point range'
+        )
+
+    with kpi_col2:
+        st.metric(
+            label = '2FG%',
+            value = f'{(fgm_2 / (fga_2+fgm_2) * 100):.1f}%' if (fga_2+fgm_2) != 0 else 0,
+            help = 'Two-point field goal percentage'
+        )
+
+    with kpi_col3:
+        st.metric(
+            label = '3FGM',
+            value = fgm_3,
+            help = 'Total field goal made from three-point range'
+        )
+
+    with kpi_col4:
+        st.metric(
+            label = '3FG%',
+            value = f'{(fgm_3 / (fga_3+fgm_3) * 100):.1f}%' if (fga_3+fgm_3) != 0 else 0,
+            help = 'Three-point field goal percentage'
+        )
