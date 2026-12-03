@@ -71,3 +71,5 @@ def display_shot():
             options = round_list,
             default = []
         )
+
+    df_filtered = df_team_shots.copy()
