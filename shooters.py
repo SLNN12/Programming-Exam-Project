@@ -1,5 +1,6 @@
 import streamlit as st
 import pandas as pd
+import numpy as np
 import plotly.express as pt 
 import plotly.graph_objects as go
 from data_loader import load_gamecodes_numbers, load_shot_data
@@ -8,11 +9,11 @@ from data_loader import load_gamecodes_numbers, load_shot_data
 def display_shot():
     st.write('---')
 
+    st.subheader(':orange[Select  your preferencies]')
+
     header_col1, header_col2 = st.columns(2)
 
     with header_col1:
-
-        st.subheader(':orange[Select  your preferencies]')
 
         #select season
         season = st.selectbox(
@@ -32,7 +33,7 @@ def display_shot():
         team_map = {}
 
         for i, r in df_teams.iterrows():
-            key = r['hometeam'].strip()
+            key = r['hometeam'].strip().title()
             value = r['homecode'].strip()
             team_map[key] = value
         
@@ -70,6 +71,15 @@ def display_shot():
             default =[] 
         )
 
+    #creting a new columns to show the round number and the opponent team for the multiselect
+    df_shot['hometeam'] = df_shot['hometeam'].str.strip()
+    df_shot['awayteam'] = df_shot['awayteam'].str.strip()
+    df_shot['opponent'] = np.where(df_shot['hometeam'] == selected_team_name, df_shot['awayteam'], df_shot['hometeam'])
+    #ordering the df for round number 
+    df_shot = df_shot.sort_values(by='Round')
+    df_shot['Round_label'] = 'Round ' + df_shot['Round'].astype(str) + ' - ' + df_shot['opponent'].str.title()
+    round_list = df_shot['Round_label'].unique().tolist()
+
     with multisel_col2:
         selected_round = st.multiselect(
             'Select one or more round(empty for all rounds)',
@@ -84,7 +94,7 @@ def display_shot():
         df_filtered  = df_filtered[df_filtered['PLAYER'].isin(selected_player)]
 
     if selected_round != []:
-        df_filtered = df_filtered[df_filtered['Round'].isin(selected_round)]
+        df_filtered = df_filtered[df_filtered['Round_label'].isin(selected_round)]
 
     st.divider()
 
@@ -93,37 +103,48 @@ def display_shot():
     fga_2 = len(df_filtered[df_filtered['ID_ACTION'] == '2FGA'])
     fgm_3 = len(df_filtered[df_filtered['ID_ACTION'] == '3FGM'])
     fga_3 = len(df_filtered[df_filtered['ID_ACTION'] == '3FGA'])
+    total_fg = fgm_2 + fga_2 + fgm_3 + fga_3
+    total_fgm = fgm_2 + fgm_3
+
+    points_scored = df_filtered[df_filtered['POINTS'].notnull()]['POINTS'].sum()
 
     #putting the 4 shot kpi before the graph
 
     st.subheader(':orange[Shot KPIs]')
 
-    kpi_col1, kpi_col2, kpi_col3, kpi_col4 = st.columns(4)
+    kpi_col1, kpi_col2, kpi_col3, kpi_col4, kpi_col5= st.columns(5)
 
     with kpi_col1:
         st.metric(
-            label = '2FGM',
+            label = '2-pointers FGM',
             value = fgm_2,
             help = 'Total field goal made from two-point range'
-        )
+        )    
 
     with kpi_col2:
         st.metric(
-            label = '2FG%',
-            value = f'{(fgm_2 / (fga_2+fgm_2) * 100):.1f}%' if (fga_2+fgm_2) != 0 else 0,
-            help = 'Two-point field goal percentage'
-        )
-
-    with kpi_col3:
-        st.metric(
-            label = '3FGM',
+            label = '3-pointers FGM',
             value = fgm_3,
             help = 'Total field goal made from three-point range'
         )
 
+    with kpi_col3:
+        st.metric(
+            label = '3-pointers FG%',
+            value = f'{(fgm_3 / (fga_3+fgm_3) * 100):.1f}%' if (fga_3+fgm_3) != 0 else '0.0%',
+            help = 'Three-point field goal percentage'
+        )
+      
     with kpi_col4:
         st.metric(
-            label = '3FG%',
-            value = f'{(fgm_3 / (fga_3+fgm_3) * 100):.1f}%' if (fga_3+fgm_3) != 0 else 0,
-            help = 'Three-point field goal percentage'
+            label = 'Total FG%',
+            value = f'{(total_fgm / total_fg * 100):.1f}%' if total_fg != 0 else '0.0%',
+            help = 'Total field goal percentage'
+        )
+
+    with kpi_col5:
+        st.metric(
+            label = 'Total Points (without FT)',
+            value = points_scored,
+            help = 'Total points scored (without free throws)'
         )

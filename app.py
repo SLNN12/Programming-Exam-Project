@@ -2,6 +2,7 @@ import streamlit as st
 import intro
 import teams
 import players
+import shooters
 
 #Page configuration
 st.set_page_config(
@@ -66,3 +67,4 @@ elif picked_section == '4. Shot Data':
         This section is a personal experiment. I've always loved shot charts, so I built an interactive one right here: shot data is always filtered by team, and can also be refined by player and/or round.
         """
     )
+    shooters.display_shot()
