@@ -49,18 +49,14 @@ def display_shot():
 
     #load the shot data for te selected team
     with st.spinner('Loading shot data for the selected team'):
-        df_team_shots = load_shot_data(season, selected_team_code, df_game)
+        df_shot = load_shot_data(season, selected_team_code, df_game)
 
-    #eliminate the row with Free Throw Made and fre thrrow attempted
-    df_shot = df_team_shots.copy()
-    shot_to_count = ['2FGM', '2FGA', '3FGM', '3FGA']
-    df_shot = df_shot[df_shot['ID_ACTION'].str.strip().isin(shot_to_count)]
+    df_shot['ID_ACTION'] = df_shot['ID_ACTION'].str.strip()
 
     #creating lists for round and players for the multiselect
     df_shot['PLAYER'] = df_shot['PLAYER'].str.strip()
     player_list = sorted(df_shot['PLAYER'].unique().tolist())
 
-    round_list = sorted(df_shot['Round'].unique().tolist())
 
     multisel_col1, multisel_col2 = st.columns(2)
 
@@ -72,8 +68,8 @@ def display_shot():
         )
 
     #creting a new columns to show the round number and the opponent team for the multiselect
-    df_shot['hometeam'] = df_shot['hometeam'].str.strip()
-    df_shot['awayteam'] = df_shot['awayteam'].str.strip()
+    df_shot['hometeam'] = df_shot['hometeam'].str.strip().str.title()
+    df_shot['awayteam'] = df_shot['awayteam'].str.strip().str.title()
     df_shot['opponent'] = np.where(df_shot['hometeam'] == selected_team_name, df_shot['awayteam'], df_shot['hometeam'])
     #ordering the df for round number 
     df_shot = df_shot.sort_values(by='Round')
@@ -107,12 +103,13 @@ def display_shot():
     total_fgm = fgm_2 + fgm_3
 
     points_scored = df_filtered[df_filtered['POINTS'].notnull()]['POINTS'].sum()
+    points_scored_noFT = (fgm_2 * 2) + (fgm_3 * 3)
 
     #putting the 4 shot kpi before the graph
 
     st.subheader(':orange[Shot KPIs]')
 
-    kpi_col1, kpi_col2, kpi_col3, kpi_col4, kpi_col5= st.columns(5)
+    kpi_col1, kpi_col2, kpi_col3, kpi_col4, kpi_col5, kpi_col6 = st.columns(6)
 
     with kpi_col1:
         st.metric(
@@ -145,6 +142,15 @@ def display_shot():
     with kpi_col5:
         st.metric(
             label = 'Total Points (without FT)',
-            value = points_scored,
+            value = points_scored_noFT,
             help = 'Total points scored (without free throws)'
         )
+
+    with kpi_col6:
+        st.metric(
+            label = 'Total Points (with FT)',
+            value = points_scored,
+            help = 'Total points scored (with free throws)'
+        )
+
+    df_court = df_filtered[df_filtered['ID_ACTION'].isin(['2FGM', '2FGA', '3FGM', '3FGA'])]
