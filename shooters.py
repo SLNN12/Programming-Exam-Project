@@ -154,3 +154,10 @@ def display_shot():
         )
 
     df_court = df_filtered[df_filtered['ID_ACTION'].isin(['2FGM', '2FGA', '3FGM', '3FGA'])]
+    df_court = df_court[df_court['COORD_X'].notnull() & df_court['COORD_Y'].notnull()]
+    df_court['Description'] = df_court['Round_label'] + ' - Player:' + df_court['PLAYER'] + ' - Type:' + df_court['ID_ACTION']
+
+    df_shot_made = df_court[df_court['ID_ACTION'].isin(['2FGM', '3FGM'])]
+    df_shot_missed = df_court[df_court['ID_ACTION'].isin(['2FGA', '3FGA'])]
+
+    
