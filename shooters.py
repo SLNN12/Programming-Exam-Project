@@ -1,9 +1,21 @@
 import streamlit as st
 import pandas as pd
 import numpy as np
-import plotly.express as pt 
-import plotly.graph_objects as go
+from mplbasketball import Court
+import matplotlib.pyplot as plt
 from data_loader import load_gamecodes_numbers, load_shot_data
+
+def plot_shot_chart(df_made, df_missed):
+    court = Court(court_type='fiba', origin = 'center', units='m')
+    fig, ax = court.draw(orientation = 'vd')
+    x_made = df_made['COORD_X']/100
+    y_made = (df_made['COORD_Y']/100) - 12.425
+    x_missed = df_missed['COORD_X']/100
+    y_missed = (df_missed['COORD_Y']/100) - 12.425
+    ax.scatter(x_made, y_made, color='green', label='Made Shots', alpha=0.7, marker = 'o', s=25)
+    ax.scatter(x_missed, y_missed, color='red', label='Missed Shots', alpha=0.7, marker = 'x', s=25)
+    ax.legend()
+    return fig 
 
 
 def display_shot():
@@ -160,4 +172,11 @@ def display_shot():
     df_shot_made = df_court[df_court['ID_ACTION'].isin(['2FGM', '3FGM'])]
     df_shot_missed = df_court[df_court['ID_ACTION'].isin(['2FGA', '3FGA'])]
 
-    
+    #plotting the shot chart
+    court_1, info_court = st.columns([3,1])
+    with court_1: 
+        st.subheader(':orange[Shot Chart]')
+        fig = plot_shot_chart(df_shot_made, df_shot_missed)
+        st.pyplot(fig, use_container_width=True)
+        plt.close(fig)
+
