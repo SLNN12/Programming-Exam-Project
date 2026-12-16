@@ -6,15 +6,22 @@ import matplotlib.pyplot as plt
 from data_loader import load_gamecodes_numbers, load_shot_data
 
 def plot_shot_chart(df_made, df_missed):
+    #drwaing the court thanks to the github repo mlpbasketball
     court = Court(court_type='fiba', origin = 'center', units='m')
-    fig, ax = court.draw(orientation = 'vd')
+    fig, ax = court.draw(orientation = 'vd', line_color = 'white')
+    #reading the court image and setting the extent to match the court dimensions
+    img = plt.imread('court_parquet.jpeg')
+    ax.imshow(img, extent=[-7.5, 7.5, -14.0, 0.0], aspect="auto", zorder=0)
+    #adjusting the axes from cm to meters and adjusting the y lenght to the half court draw
     x_made = df_made['COORD_X']/100
     y_made = (df_made['COORD_Y']/100) - 12.425
     x_missed = df_missed['COORD_X']/100
     y_missed = (df_missed['COORD_Y']/100) - 12.425
-    ax.scatter(x_made, y_made, color='green', label='Made Shots', alpha=0.7, marker = 'o', s=25)
-    ax.scatter(x_missed, y_missed, color='red', label='Missed Shots', alpha=0.7, marker = 'x', s=25)
-    ax.legend()
+    #plotting the made and missed shots on the court
+    ax.scatter(x_made, y_made, color='green', label='Made Shots', alpha=0.7, marker = 'o', s=30, edgecolors='white', linewidth=0.5)
+    ax.scatter(x_missed, y_missed, color='red', label='Missed Shots', alpha=0.7, marker = 'x', s=18)
+    ax.legend(
+    loc="lower center", bbox_to_anchor=(0.5, 0.03), ncol=2, frameon=False)
     return fig 
 
 
@@ -158,7 +165,7 @@ def display_shot():
             help = 'Total points scored (without free throws)'
         )
 
-    with kpi_col6:
+    with kpi_col6: 
         st.metric(
             label = 'Total Points (with FT)',
             value = points_scored,
@@ -167,16 +174,34 @@ def display_shot():
 
     df_court = df_filtered[df_filtered['ID_ACTION'].isin(['2FGM', '2FGA', '3FGM', '3FGA'])]
     df_court = df_court[df_court['COORD_X'].notnull() & df_court['COORD_Y'].notnull()]
-    df_court['Description'] = df_court['Round_label'] + ' - Player:' + df_court['PLAYER'] + ' - Type:' + df_court['ID_ACTION']
+    df_court['Description'] = df_court['Round_label'] + ' - Player: ' + df_court['PLAYER']
 
     df_shot_made = df_court[df_court['ID_ACTION'].isin(['2FGM', '3FGM'])]
     df_shot_missed = df_court[df_court['ID_ACTION'].isin(['2FGA', '3FGA'])]
 
+    st.divider()
+
     #plotting the shot chart
-    court_1, info_court = st.columns([3,1])
+    court_1, info_court = st.columns([1.5,1])
     with court_1: 
         st.subheader(':orange[Shot Chart]')
         fig = plot_shot_chart(df_shot_made, df_shot_missed)
         st.pyplot(fig, use_container_width=True)
         plt.close(fig)
+
+    with info_court:
+        st.subheader(':orange[Shot information]')
+        df_info = df_court.copy()
+        df_info= df_info.rename(columns={'CONSOLE': 'Time'})
+        df_info["distanza_m"] = round(((df_info['COORD_X'] ** 2 + df_info['COORD_Y'] ** 2) ** 0.5) / 100, 2)
+        df_info['Quarter'] = (df_info['MINUTE']-1) // 10 +1
+
+        if selected_player != [] and selected_round != []:
+            st.dataframe(df_info[[ 'ID_ACTION','Quarter', 'Time','distanza_m']], hide_index=True)
+        elif selected_round != []:
+            st.dataframe(df_info[['PLAYER', 'ID_ACTION','Quarter', 'Time','distanza_m']], hide_index=True)
+        elif selected_player != []:
+            st.dataframe(df_info[['Round_label', 'ID_ACTION','Time','distanza_m']], hide_index=True)
+        else:
+            st.dataframe(df_info[['Description', 'ID_ACTION','Time','distanza_m']], hide_index=True)
 
