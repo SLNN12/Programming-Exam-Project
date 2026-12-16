@@ -1,8 +1,9 @@
 streamlit
-numpy == 2.0
+numpy 
 pandas
 plotly
 euroleague-api
 scikit-learn
 mplbasketball
 matplotlib
+pyarrow<20.0.0
