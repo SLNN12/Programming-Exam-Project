@@ -62,8 +62,7 @@ Clustering runs across all available seasons, and the app then filters the resul
 
 ## How to Run Locally
 
-You will need **Python 3.12** (recommended so all packages, including `pyarrow<20.0.0`, install smoothly without compatibility issues) and an internet connection to fetch Euroleague data.
-
+ **Python 3.12** is reccomended (so all packages, including `pyarrow<20.0.0`, install smoothly without compatibility issues)
 1. Download the project by cloning this repository (or downloading it as a ZIP directly from GitHub):
    ```bash
     git clone https://github.com/SLNN12/Programming-Exam-Project.git
@@ -88,6 +87,6 @@ You will need **Python 3.12** (recommended so all packages, including `pyarrow<2
 ## Main Libraries
 
 - **Data source:** [`euroleague-api`](https://pypi.org/project/euroleague-api/)
-- **App and charts:** `streamlit`, `plotly`, `matplotlib`, [`mplbasketball`]((https://github.com/ml-sports/mplbasketball)
+- **App and charts:** `streamlit`, `plotly`, `matplotlib`, [`mplbasketball`](https://github.com/ml-sports/mplbasketball)
 - **Data & ML:** Pandas, NumPy, scikit-learn)
 - **Data processing and ML:** `pandas`, `numpy`, `scikit-learn`
