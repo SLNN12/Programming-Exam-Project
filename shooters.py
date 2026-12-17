@@ -95,6 +95,7 @@ def display_shot():
     df_shot['Round_label'] = 'Round ' + df_shot['Round'].astype(str) + ' - ' + df_shot['opponent'].str.title()
     round_list = df_shot['Round_label'].unique().tolist()
 
+    #creating the multiselect for the round filter
     with multisel_col2:
         selected_round = st.multiselect(
             'Select one or more round(empty for all rounds)',
@@ -113,7 +114,7 @@ def display_shot():
 
     st.divider()
 
-    #calculating the 4 shot kpi and putting them in a row
+    #calculating the 6 shot kpi and putting them in a row
     fgm_2 = len(df_filtered[df_filtered['ID_ACTION'] == '2FGM'])
     fga_2 = len(df_filtered[df_filtered['ID_ACTION'] == '2FGA'])
     fgm_3 = len(df_filtered[df_filtered['ID_ACTION'] == '3FGM'])
@@ -124,7 +125,7 @@ def display_shot():
     points_scored = df_filtered[df_filtered['POINTS'].notnull()]['POINTS'].sum()
     points_scored_noFT = (fgm_2 * 2) + (fgm_3 * 3)
 
-    #putting the 4 shot kpi before the graph
+    #putting the 6 shot kpi before the graph
 
     st.subheader(':orange[Shot KPIs]')
 
@@ -172,16 +173,18 @@ def display_shot():
             help = 'Total points scored (with free throws)'
         )
 
+    #creing a new dataframe without the free throws and with the coordinates not null to plot the shot chart
     df_court = df_filtered[df_filtered['ID_ACTION'].isin(['2FGM', '2FGA', '3FGM', '3FGA'])]
     df_court = df_court[df_court['COORD_X'].notnull() & df_court['COORD_Y'].notnull()]
     df_court['Description'] = df_court['Round_label'] + ' - Player: ' + df_court['PLAYER']
 
+    #divide the df_court into two dataframes, one for made shots and one for missed shots
     df_shot_made = df_court[df_court['ID_ACTION'].isin(['2FGM', '3FGM'])]
     df_shot_missed = df_court[df_court['ID_ACTION'].isin(['2FGA', '3FGA'])]
 
     st.divider()
 
-    #plotting the shot chart
+    #inserting the shot chart and the shot information in two columns
     court_1, info_court = st.columns([1.5,1])
     with court_1: 
         st.subheader(':orange[Shot Chart]')
@@ -191,11 +194,13 @@ def display_shot():
 
     with info_court:
         st.subheader(':orange[Shot information]')
+        #creating a new dataframe to show the shot information in a table
         df_info = df_court.copy()
         df_info= df_info.rename(columns={'CONSOLE': 'Time'})
         df_info["distanza_m"] = round(((df_info['COORD_X'] ** 2 + df_info['COORD_Y'] ** 2) ** 0.5) / 100, 2)
         df_info['Quarter'] = (df_info['MINUTE']-1) // 10 +1
 
+        #displaying the shot information in a table based on the selected player and round
         if selected_player != [] and selected_round != []:
             st.dataframe(df_info[[ 'ID_ACTION','Quarter', 'Time','distanza_m']], hide_index=True)
         elif selected_round != []:
