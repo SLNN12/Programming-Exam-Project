@@ -87,6 +87,6 @@ Clustering runs across all available seasons, and the app then filters the resul
 ## Main Libraries
 
 - **Data source:** [`euroleague-api`](https://pypi.org/project/euroleague-api/)
-- **App and charts:** `streamlit`, `plotly`, `matplotlib`, [`mplbasketball`](https://github.com/ml-sports/mplbasketball)
+- **App and charts:** `streamlit`, `plotly`, `matplotlib`, [`mplbasketball`](https://github.com/Sport-Performance-Lab/mplbasketball/tree/main)
 - **Data & ML:** Pandas, NumPy, scikit-learn)
 - **Data processing and ML:** `pandas`, `numpy`, `scikit-learn`
