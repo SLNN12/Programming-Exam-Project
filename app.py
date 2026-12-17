@@ -7,7 +7,7 @@ import shooters
 #Page configuration
 st.set_page_config(
     page_title='Euroleague Analytics',
-    page_icon='🏀',
+    page_icon='images/Euroleague-logo.png',
     layout='wide',
 )
 
@@ -67,4 +67,4 @@ elif picked_section == '4. Shot Data':
         This section is a personal experiment. I've always loved shot charts, so I built an interactive one right here: shot data is always filtered by team, and can also be refined by player and/or round.
         """
     )
-    shooters.display_shot()
+    shooters.display_shot() 

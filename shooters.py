@@ -10,7 +10,7 @@ def plot_shot_chart(df_made, df_missed):
     court = Court(court_type='fiba', origin = 'center', units='m')
     fig, ax = court.draw(orientation = 'vd', line_color = 'white')
     #reading the court image and setting the extent to match the court dimensions
-    img = plt.imread('court_parquet.jpeg')
+    img = plt.imread('images/court_parquet.jpeg')
     ax.imshow(img, extent=[-7.5, 7.5, -14.0, 0.0], aspect="auto", zorder=0)
     #adjusting the axes from cm to meters and adjusting the y lenght to the half court draw
     x_made = df_made['COORD_X']/100
