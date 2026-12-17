@@ -7,7 +7,7 @@ import shooters
 #Page configuration
 st.set_page_config(
     page_title='Euroleague Analytics',
-    page_icon='images/Euroleague-logo.png',
+    page_icon='images/euroleague-logo.png',
     layout='wide',
 )
 

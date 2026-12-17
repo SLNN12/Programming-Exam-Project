@@ -248,7 +248,7 @@ def display_players():
                 help="Performance Index Rating: (PTS + REB + AST + STL + BLK + Fouls Drawn) - (Missed Shots + TO + BLK Suffered + Fouls Committed)"
                 )
 
-    player_data['stocks'] = player_data['steals'] + player_data['blocks']
+    player_data['stocks'] = round(player_data['steals'] + player_data['blocks'], 2)
     with row3_col1:
         st.metric(label='Stocks',
                 value = player_data['stocks'],
