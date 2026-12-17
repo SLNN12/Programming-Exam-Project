@@ -6,4 +6,3 @@ euroleague-api
 scikit-learn
 mplbasketball
 matplotlib
-pyarrow<20.0.0
